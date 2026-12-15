@@ -42,7 +42,7 @@ button.pic{cursor:pointer}
 .pic.q{font:700 30px Georgia,serif;border:2px dashed var(--acc);color:var(--acc)}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
 input{font:inherit;font-size:26px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);letter-spacing:.2em;text-align:center}
-.row{display:flex;gap:10px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .ok{color:var(--ok)}.no{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}.fx{display:none}}
 main{position:relative}
@@ -62,6 +62,7 @@ main{position:relative}
   <p class="sub">Three short workouts for working memory. A few minutes a day is plenty. <span id="streak"></span></p>
   <div id="rank"></div>
   <ul id="modes"></ul>
+  <div class="share"><h2 style="font-size:21px;margin-top:26px">Share Recall Gym</h2><p class="sub" style="margin:4px 0 0">Send it to someone who'd enjoy a few minutes of memory practice.</p><div class="row"><button class="btn" id="sf">Share with a friend</button><button class="btn ghost" id="sg">Share with a grandparent or relative</button></div><p id="shmsg" class="sub" role="status"></p></div>
   <p class="note">Memory games are a fun way to practise focus, but they are not a medical treatment. If memory problems worry you, talk to a doctor.</p>
 </section>
 <section id="game" hidden>
@@ -209,6 +210,14 @@ async function pairs(id){
     x.textContent=y.textContent="?";lock=false;
   });
 }
+async function shareWith(kind){
+  const url=location.href.split("#")[0],out=$("shmsg");
+  const text=kind==="elder"?"Hello! I found a free memory game with short, gentle puzzles. There is nothing to download or sign up for. Just tap the link and play for a few minutes a day.":"I'm ranked "+RANKS[rankOf(save.xp)][1]+" in this free memory game. Can you beat me?";
+  try{if(navigator.share){await navigator.share({title:"Recall Gym",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+" "+url);out.textContent="Message copied. Paste it into WhatsApp, a text message, or an email."}
+  catch(e){out.textContent="Copy this link and send it: "+url}
+}
+$("sf").onclick=()=>shareWith("friend");$("sg").onclick=()=>shareWith("elder");
 $("snd").onclick=()=>{muted=!muted;$("snd").textContent=muted?"🔇":"🔊";$("snd").setAttribute("aria-label",muted?"Sound off":"Sound on")};
 $("back").onclick=home;
 home();
